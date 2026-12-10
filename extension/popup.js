@@ -2,7 +2,8 @@ const api = globalThis.browser ?? globalThis.chrome;
 const $ = (id) => document.getElementById(id);
 const status = (t, err) => { $("s").textContent = t; $("s").className = err ? "err" : ""; };
 const URL_LIMIT = 5000; // au-delà : presse-papiers
-const LABEL = "Analyser avec Claude";
+let prov = "claude";
+const label = () => `Analyser avec ${PROVIDERS[prov].name}`;
 let ready = null; // texte prêt à copier (2e clic)
 
 api.runtime.onMessage.addListener((m) => { if (m?.type === "progress") status(m.p); });
@@ -16,7 +17,7 @@ async function copy(text) {
   if (!ok) throw new Error("Copie impossible dans le presse-papiers.");
 }
 
-const openClaude = (q) => api.tabs.create({ url: "https://claude.ai/new" + (q ? "?q=" + encodeURIComponent(q) : "") });
+const openAI = (q) => { const x = PROVIDERS[prov]; return api.tabs.create({ url: q && x.q ? x.q + encodeURIComponent(q) : x.home }); };
 
 $("go").addEventListener("click", async () => {
   $("go").disabled = true;
@@ -24,9 +25,9 @@ $("go").addEventListener("click", async () => {
     // 2e clic : le geste utilisateur est frais, donc la copie est autorisée
     if (ready) {
       await copy(ready.full);
-      await openClaude("");
-      status("Copié ! Colle avec Ctrl/Cmd+V dans Claude, puis envoie.");
-      ready = null; $("go").textContent = LABEL;
+      await openAI("");
+      status(`Copié ! Colle avec Ctrl/Cmd+V dans ${PROVIDERS[prov].name}, puis envoie.`);
+      ready = null; $("go").textContent = label();
       return;
     }
     const [tab] = await api.tabs.query({ active: true, currentWindow: true });
@@ -37,12 +38,12 @@ $("go").addEventListener("click", async () => {
     if (!r?.ok) throw new Error(r?.error || "Échec de l'extraction.");
 
     const full = (await getPrompt()) + "\n\n---\n\n" + r.text;
-    if (full.length <= URL_LIMIT) {
-      await openClaude(full);
+    if (PROVIDERS[prov].q && full.length <= URL_LIMIT) {
+      await openAI(full);
       status(`OK (${r.count} commentaires).`);
     } else {
       ready = { full };
-      $("go").textContent = "Copier et ouvrir Claude";
+      $("go").textContent = `Copier et ouvrir ${PROVIDERS[prov].name}`;
       status(`${r.count} commentaires prêts (${Math.round(full.length / 1000)} k car.). Clique à nouveau.`);
     }
   } catch (e) {
@@ -66,4 +67,15 @@ $("reset").addEventListener("click", async () => {
   await api.storage.local.remove("customPrompt");
   ta.value = DEFAULT_PROMPT;
   pmsg("Prompt d'origine restauré ✓");
+});
+
+// ---- Choix de l'IA ----
+const sel = $("provider");
+for (const [k, v] of Object.entries(PROVIDERS)) sel.add(new Option(v.name, k));
+getProvider().then((k) => { prov = k; sel.value = k; $("go").textContent = label(); });
+sel.addEventListener("change", async () => {
+  prov = sel.value; ready = null;
+  await api.storage.local.set({ provider: prov });
+  $("go").textContent = label();
+  status(prov === "gemini" ? "Gemini : pas de pré-remplissage, tu colleras le texte." : "");
 });

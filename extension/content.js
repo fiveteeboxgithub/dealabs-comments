@@ -150,15 +150,22 @@
       button:disabled{opacity:.7;cursor:wait}
       .m{max-width:260px;background:#222;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;display:none}
       .m.e{background:#b00020}
-    </style><div class="w"><div class="m"></div><button>✨ Analyser avec Claude</button></div>`;
+    </style><div class="w"><div class="m"></div><button></button></div>`;
     btn = root.querySelector("button");
+    btn.textContent = label();
     msg = root.querySelector(".m");
     btn.addEventListener("click", onClick);
     document.documentElement.appendChild(host);
   }
 
   const say = (t, err) => { msg.textContent = t || ""; msg.style.display = t ? "block" : "none"; msg.className = "m" + (err ? " e" : ""); };
-  const openClaude = (q) => window.open("https://claude.ai/new" + (q ? "?q=" + encodeURIComponent(q) : ""), "_blank");
+  let prov = "claude";
+  const label = () => `✨ Analyser avec ${PROVIDERS[prov].name}`;
+  const openAI = (q) => { const p = PROVIDERS[prov]; window.open(q && p.q ? p.q + encodeURIComponent(q) : p.home, "_blank"); };
+  getProvider().then((p) => { prov = p; if (btn && !ready) btn.textContent = label(); });
+  api.storage.onChanged.addListener((ch) => {
+    if (ch.provider) { prov = PROVIDERS[ch.provider.newValue] ? ch.provider.newValue : "claude"; if (btn && !ready) btn.textContent = label(); }
+  });
 
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); return; } catch (_) { /* repli */ }
@@ -175,19 +182,19 @@
     try {
       if (ready) { // 2e clic : geste utilisateur frais
         await copy(ready);
-        openClaude("");
-        say("Copié ! Colle avec Ctrl/Cmd+V dans Claude.");
-        ready = null; btn.textContent = "✨ Analyser avec Claude";
+        openAI("");
+        say(`Copié ! Colle avec Ctrl/Cmd+V dans ${PROVIDERS[prov].name}.`);
+        ready = null; btn.textContent = label();
         return;
       }
       say("Extraction…");
       const r = await extract(say);
       const full = (await getPrompt()) + "\n\n---\n\n" + r.text;
-      if (full.length <= URL_LIMIT) {
-        openClaude(full); say(`OK (${r.count} commentaires).`);
+      if (PROVIDERS[prov].q && full.length <= URL_LIMIT) {
+        openAI(full); say(`OK (${r.count} commentaires).`);
       } else {
         ready = full;
-        btn.textContent = "📋 Copier et ouvrir Claude";
+        btn.textContent = `📋 Copier et ouvrir ${PROVIDERS[prov].name}`;
         say(`${r.count} commentaires prêts (${Math.round(full.length / 1000)} k car.). Clique à nouveau.`);
       }
     } catch (e) {

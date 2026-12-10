@@ -1,6 +1,6 @@
 # Dealabs → Claude
 
-Extension Chrome / Firefox : un clic sur une page de deal Dealabs extrait la fiche + **tous** les commentaires (réponses comprises, via l'API GraphQL de Dealabs avec ta session), puis ouvre claude.ai avec un prompt qui demande un résumé par thèmes en % et impose de répondre uniquement à partir des commentaires.
+Extension Chrome / Firefox : un clic sur une page de deal Dealabs extrait la fiche + **tous** les commentaires (réponses comprises, via l'API GraphQL de Dealabs avec ta session), puis ouvre l'IA de ton choix (Claude, ChatGPT, Gemini, Perplexity, Mistral — menu *IA favorite* du popup) avec un prompt qui demande un résumé par thèmes en % et impose de répondre uniquement à partir des commentaires.
 
 ## Installer
 - **Chrome** : `chrome://extensions` → Mode développeur → *Charger l'extension non empaquetée* → dossier `extension/`.

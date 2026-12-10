@@ -28,3 +28,18 @@ async function getPrompt() {
   const { customPrompt } = await st.get("customPrompt");
   return customPrompt && customPrompt.trim() ? customPrompt : DEFAULT_PROMPT;
 }
+
+// IA proposées. `q` : adresse acceptant un texte pré-rempli (sinon : copier/coller).
+const PROVIDERS = {
+  claude:     { name: "Claude",     home: "https://claude.ai/new",            q: "https://claude.ai/new?q=" },
+  chatgpt:    { name: "ChatGPT",    home: "https://chatgpt.com/",             q: "https://chatgpt.com/?q=" },
+  gemini:     { name: "Gemini",     home: "https://gemini.google.com/app",    q: null },
+  perplexity: { name: "Perplexity", home: "https://www.perplexity.ai/",       q: "https://www.perplexity.ai/search?q=" },
+  mistral:    { name: "Mistral",    home: "https://chat.mistral.ai/chat",     q: "https://chat.mistral.ai/chat?q=" },
+};
+
+async function getProvider() {
+  const st = (globalThis.browser ?? globalThis.chrome).storage.local;
+  const { provider } = await st.get("provider");
+  return PROVIDERS[provider] ? provider : "claude";
+}
