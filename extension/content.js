@@ -182,7 +182,7 @@
       }
       say("Extraction…");
       const r = await extract(say);
-      const full = CLAUDE_PROMPT + "\n\n---\n\n" + r.text;
+      const full = (await getPrompt()) + "\n\n---\n\n" + r.text;
       if (full.length <= URL_LIMIT) {
         openClaude(full); say(`OK (${r.count} commentaires).`);
       } else {

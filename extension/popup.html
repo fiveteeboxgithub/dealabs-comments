@@ -1,16 +1,27 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <style>
-  body{font:14px system-ui,sans-serif;width:300px;margin:0;padding:14px}
+  body{font:14px system-ui,sans-serif;width:380px;margin:0;padding:14px}
   button{width:100%;padding:10px;font-size:14px;border:0;border-radius:8px;background:#d97757;color:#fff;cursor:pointer}
   button:disabled{opacity:.6;cursor:wait}
   #s{margin-top:10px;color:#444;min-height:1.2em}
   #s.err{color:#b00020}
   small{color:#777}
+  details{margin-top:12px;border-top:1px solid #ddd;padding-top:8px}
+  summary{cursor:pointer;font-weight:600}
+  textarea{width:100%;box-sizing:border-box;height:260px;margin-top:8px;font:12px/1.4 ui-monospace,monospace;resize:vertical}
+  .row{display:flex;gap:8px;margin-top:6px;align-items:center}
+  .row button{width:auto;padding:6px 12px;font-size:13px}
+  #reset{background:#666}
 </style></head><body>
 <button id="go">Analyser avec Claude</button>
 <div id="s"></div>
 <small>Extrait le deal + tous les commentaires, ouvre claude.ai. Si le texte est long, il est copié : fais Ctrl/Cmd+V.</small>
+<details>
+  <summary>Prompt (voir / modifier)</summary>
+  <textarea id="prompt" spellcheck="false"></textarea>
+  <div class="row"><button id="save">Enregistrer</button><button id="reset">Réinitialiser</button><span id="pm"></span></div>
+</details>
 <script src="prompt.js"></script>
 <script src="popup.js"></script>
 </body></html>

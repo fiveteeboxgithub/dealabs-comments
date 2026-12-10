@@ -12,5 +12,5 @@ Extension Chrome / Firefox : un clic sur une page de deal Dealabs extrait la fic
 3. Sur claude.ai, colle (Ctrl/Cmd+V) et envoie. Pose ensuite tes questions dans la même conversation.
 
 ## Personnaliser
-- Prompt : `extension/prompt.js`.
+- Prompt : menu **Prompt (voir / modifier)** dans le popup de l'extension (Enregistrer / Réinitialiser). Valeur d'origine : `extension/prompt.js`.
 - Budget de texte : `MAX_CHARS` dans `content.js` (les commentaires les moins likés sont écartés au-delà).

@@ -36,7 +36,7 @@ $("go").addEventListener("click", async () => {
       .catch(() => { throw new Error("Recharge la page Dealabs (F5) puis réessaie."); });
     if (!r?.ok) throw new Error(r?.error || "Échec de l'extraction.");
 
-    const full = CLAUDE_PROMPT + "\n\n---\n\n" + r.text;
+    const full = (await getPrompt()) + "\n\n---\n\n" + r.text;
     if (full.length <= URL_LIMIT) {
       await openClaude(full);
       status(`OK (${r.count} commentaires).`);
@@ -50,4 +50,20 @@ $("go").addEventListener("click", async () => {
   } finally {
     $("go").disabled = false;
   }
+});
+
+// ---- Éditeur de prompt ----
+const ta = $("prompt"), pm = $("pm");
+const pmsg = (t) => { pm.textContent = t; setTimeout(() => (pm.textContent = ""), 2000); };
+getPrompt().then((v) => (ta.value = v));
+$("save").addEventListener("click", async () => {
+  const v = ta.value.trim();
+  if (!v || v === DEFAULT_PROMPT) await api.storage.local.remove("customPrompt");
+  else await api.storage.local.set({ customPrompt: ta.value });
+  pmsg("Enregistré ✓");
+});
+$("reset").addEventListener("click", async () => {
+  await api.storage.local.remove("customPrompt");
+  ta.value = DEFAULT_PROMPT;
+  pmsg("Prompt d'origine restauré ✓");
 });
