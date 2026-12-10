@@ -158,7 +158,7 @@
   }
 
   const say = (t, err) => { msg.textContent = t || ""; msg.style.display = t ? "block" : "none"; msg.className = "m" + (err ? " e" : ""); };
-  const openClaude = (q) => window.open("https://claude.ai/new?q=" + encodeURIComponent(q), "_blank");
+  const openClaude = (q) => window.open("https://claude.ai/new" + (q ? "?q=" + encodeURIComponent(q) : ""), "_blank");
 
   async function copy(text) {
     try { await navigator.clipboard.writeText(text); return; } catch (_) { /* repli */ }
@@ -175,7 +175,7 @@
     try {
       if (ready) { // 2e clic : geste utilisateur frais
         await copy(ready);
-        openClaude("Le prompt et les commentaires du deal sont dans mon presse-papiers : je les colle juste en dessous.");
+        openClaude("");
         say("Copié ! Colle avec Ctrl/Cmd+V dans Claude.");
         ready = null; btn.textContent = "✨ Analyser avec Claude";
         return;

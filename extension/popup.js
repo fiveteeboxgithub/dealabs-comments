@@ -16,7 +16,7 @@ async function copy(text) {
   if (!ok) throw new Error("Copie impossible dans le presse-papiers.");
 }
 
-const openClaude = (q) => api.tabs.create({ url: "https://claude.ai/new?q=" + encodeURIComponent(q) });
+const openClaude = (q) => api.tabs.create({ url: "https://claude.ai/new" + (q ? "?q=" + encodeURIComponent(q) : "") });
 
 $("go").addEventListener("click", async () => {
   $("go").disabled = true;
@@ -24,7 +24,7 @@ $("go").addEventListener("click", async () => {
     // 2e clic : le geste utilisateur est frais, donc la copie est autorisée
     if (ready) {
       await copy(ready.full);
-      await openClaude("Le prompt et les commentaires du deal sont dans mon presse-papiers : je les colle juste en dessous.");
+      await openClaude("");
       status("Copié ! Colle avec Ctrl/Cmd+V dans Claude, puis envoie.");
       ready = null; $("go").textContent = LABEL;
       return;
