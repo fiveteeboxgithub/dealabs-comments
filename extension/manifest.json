@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Dealabs → Claude",
+  "version": "0.1.0",
+  "description": "Extrait le deal et tous les commentaires Dealabs et les envoie à claude.ai pour un résumé par thèmes.",
+  "permissions": ["activeTab", "clipboardWrite", "storage"],
+  "action": { "default_title": "Analyser les commentaires avec Claude", "default_popup": "popup.html" },
+  "content_scripts": [
+    {
+      "matches": ["*://www.dealabs.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": { "id": "dealabs-claude@local", "strict_min_version": "113.0" }
+  }
+}

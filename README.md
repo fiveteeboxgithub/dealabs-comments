@@ -1,0 +1,16 @@
+# Dealabs → Claude
+
+Extension Chrome / Firefox : un clic sur une page de deal Dealabs extrait la fiche + **tous** les commentaires (réponses comprises, via l'API GraphQL de Dealabs avec ta session), puis ouvre claude.ai avec un prompt qui demande un résumé par thèmes en % et impose de répondre uniquement à partir des commentaires.
+
+## Installer
+- **Chrome** : `chrome://extensions` → Mode développeur → *Charger l'extension non empaquetée* → dossier `extension/`.
+- **Firefox** : `about:debugging#/runtime/this-firefox` → *Charger un module complémentaire temporaire* → `extension/manifest.json`. (Temporaire : à refaire à chaque redémarrage de Firefox, sauf signature.)
+
+## Utiliser
+1. Ouvre un deal sur dealabs.com (recharge la page après l'installation).
+2. Clique sur l'icône → **Analyser avec Claude**.
+3. Sur claude.ai, colle (Ctrl/Cmd+V) et envoie. Pose ensuite tes questions dans la même conversation.
+
+## Personnaliser
+- Prompt : `extension/prompt.js`.
+- Budget de texte : `MAX_CHARS` dans `content.js` (les commentaires les moins likés sont écartés au-delà).
