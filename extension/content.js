@@ -136,6 +136,74 @@
     return { title: d.title, text: header + f.text, count: f.count, total: comments.length };
   }
 
+  // ---- Bouton flottant dans la page ----
+  const URL_LIMIT = 5000;
+  let host = null, btn = null, msg = null, ready = null;
+
+  function mountButton() {
+    host = document.createElement("div");
+    host.style.cssText = "position:fixed;right:18px;bottom:18px;z-index:2147483647;";
+    const root = host.attachShadow({ mode: "open" });
+    root.innerHTML = `<style>
+      .w{font:14px system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+      button{padding:11px 16px;border:0;border-radius:24px;background:#d97757;color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+      button:disabled{opacity:.7;cursor:wait}
+      .m{max-width:260px;background:#222;color:#fff;border-radius:8px;padding:6px 10px;font-size:12px;display:none}
+      .m.e{background:#b00020}
+    </style><div class="w"><div class="m"></div><button>✨ Analyser avec Claude</button></div>`;
+    btn = root.querySelector("button");
+    msg = root.querySelector(".m");
+    btn.addEventListener("click", onClick);
+    document.documentElement.appendChild(host);
+  }
+
+  const say = (t, err) => { msg.textContent = t || ""; msg.style.display = t ? "block" : "none"; msg.className = "m" + (err ? " e" : ""); };
+  const openClaude = (q) => window.open("https://claude.ai/new?q=" + encodeURIComponent(q), "_blank");
+
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return; } catch (_) { /* repli */ }
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.cssText = "position:fixed;opacity:0";
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy");
+    ta.remove();
+    if (!ok) throw new Error("Copie impossible dans le presse-papiers.");
+  }
+
+  async function onClick() {
+    btn.disabled = true;
+    try {
+      if (ready) { // 2e clic : geste utilisateur frais
+        await copy(ready);
+        openClaude("Le prompt et les commentaires du deal sont dans mon presse-papiers : je les colle juste en dessous.");
+        say("Copié ! Colle avec Ctrl/Cmd+V dans Claude.");
+        ready = null; btn.textContent = "✨ Analyser avec Claude";
+        return;
+      }
+      say("Extraction…");
+      const r = await extract(say);
+      const full = CLAUDE_PROMPT + "\n\n---\n\n" + r.text;
+      if (full.length <= URL_LIMIT) {
+        openClaude(full); say(`OK (${r.count} commentaires).`);
+      } else {
+        ready = full;
+        btn.textContent = "📋 Copier et ouvrir Claude";
+        say(`${r.count} commentaires prêts (${Math.round(full.length / 1000)} k car.). Clique à nouveau.`);
+      }
+    } catch (e) {
+      say(e.message, true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // Affiche le bouton seulement sur une page de deal (suit les changements d'URL)
+  setInterval(() => {
+    const isDeal = !!threadIdFromUrl() && /\/(bons-plans|discussions|codes-promo)\//.test(location.pathname);
+    if (isDeal && !host) mountButton();
+    else if (!isDeal && host) { host.remove(); host = null; ready = null; }
+  }, 1000);
+
   api.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.type !== "extract") return;
     extract((p) => api.runtime.sendMessage({ type: "progress", p }).catch?.(() => {}))

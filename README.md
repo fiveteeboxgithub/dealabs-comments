@@ -7,7 +7,7 @@ Extension Chrome / Firefox : un clic sur une page de deal Dealabs extrait la fic
 - **Firefox** : `about:debugging#/runtime/this-firefox` → *Charger un module complémentaire temporaire* → `extension/manifest.json`. (Temporaire : à refaire à chaque redémarrage de Firefox, sauf signature.)
 
 ## Utiliser
-1. Ouvre un deal sur dealabs.com (recharge la page après l'installation).
+1. Ouvre un deal sur dealabs.com (recharge la page après l'installation) : un bouton orange **Analyser avec Claude** apparaît en bas à droite (l'icône de l'extension fait la même chose).
 2. Clique sur l'icône → **Analyser avec Claude**.
 3. Sur claude.ai, colle (Ctrl/Cmd+V) et envoie. Pose ensuite tes questions dans la même conversation.
 
