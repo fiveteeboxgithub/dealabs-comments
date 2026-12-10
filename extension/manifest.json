@@ -3,16 +3,43 @@
   "name": "Dealabs → Claude",
   "version": "0.1.0",
   "description": "Extrait le deal et tous les commentaires Dealabs et les envoie à claude.ai pour un résumé par thèmes.",
-  "permissions": ["activeTab", "clipboardWrite", "storage"],
-  "action": { "default_title": "Analyser les commentaires avec Claude", "default_popup": "popup.html" },
+  "permissions": [
+    "activeTab",
+    "clipboardWrite",
+    "storage"
+  ],
+  "action": {
+    "default_title": "Analyser les commentaires avec Claude",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
   "content_scripts": [
     {
-      "matches": ["*://www.dealabs.com/*"],
-      "js": ["prompt.js", "content.js"],
+      "matches": [
+        "*://www.dealabs.com/*"
+      ],
+      "js": [
+        "prompt.js",
+        "content.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "browser_specific_settings": {
-    "gecko": { "id": "dealabs-claude@local", "strict_min_version": "113.0" }
+    "gecko": {
+      "id": "dealabs-claude@local",
+      "strict_min_version": "113.0"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
   }
 }
